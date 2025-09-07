@@ -1,0 +1,8 @@
+# Ignore entire .idea directory
+.idea/
+
+# Alternatively, if you want to specifically ignore all files and subdirectories inside .idea but not the directory itself
+.idea/*
+
+# Ensure you do not accidentally track .idea
+!.gitignore

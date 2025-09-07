@@ -5,10 +5,13 @@ services:
     ports:
       - "8761:8761"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://service-registry:8761/actuator/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:8761/actuator/health" ]
       interval: 10s
       timeout: 10s
       retries: 10
+      start_period: 40s
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
     networks:
       - app-network
 
@@ -21,6 +24,8 @@ services:
       - ./config-repo:/app/config-repo
     depends_on:
       - service-registry
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
     networks:
       - app-network
 
@@ -34,9 +39,14 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
-
   authorization-service:
     build: ./Backend/Authorization-Service
     container_name: authorization-service
@@ -47,6 +57,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -60,6 +76,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -73,9 +95,14 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
-
   customer-service:
     build: ./Backend/Customer-Service
     container_name: customer-service
@@ -86,6 +113,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -99,6 +132,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -112,6 +151,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -125,6 +170,12 @@ services:
         condition: service_healthy
       config-server:
         condition: service_started
+      cassandra:
+        condition: service_healthy
+    environment:
+      - EUREKA_URI=http://service-registry:8761/eureka
+      - SPRING_CONFIG_IMPORT=configserver:http://config-server:8888
+      - CASSANDRA_HOST=cassandra
     networks:
       - app-network
 
@@ -137,7 +188,6 @@ services:
       - api-gateway
     networks:
       - app-network
-
   cassandra:
     image: bitnami/cassandra:4.1
     container_name: cassandra
@@ -147,9 +197,16 @@ services:
       - CASSANDRA_CLUSTER_NAME=FoodAppCluster
       - CASSANDRA_DC=datacenter1
       - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
-      - CASSANDRA_START_RPC=true
+      - CASSANDRA_USERNAME=cassandra
+      - CASSANDRA_PASSWORD=cassandra
+    healthcheck:
+      test: [ "CMD", "cqlsh", "localhost", "9042", "-u", "cassandra", "-p", "cassandra", "-e", "describe keyspaces" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
     networks:
       - app-network
 
 networks:
   app-network:
+    driver: bridge

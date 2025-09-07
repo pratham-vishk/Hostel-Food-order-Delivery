@@ -3,4 +3,12 @@ spring:
     name: catalog-service
   config:
     import: ${SPRING_CONFIG_IMPORT:configserver:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        max-attempts: 6
+        initial-interval: 2000
+        multiplier: 1.5
+        max-interval: 10000
 #    import: configserver:http://config-server:8888

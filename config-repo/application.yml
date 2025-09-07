@@ -8,6 +8,15 @@ spring:
       schema-action: create-if-not-exists
       username: cassandra
       password: cassandra
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        max-attempts: 6
+        initial-interval: 2000
+        multiplier: 1.5
+        max-interval: 10000
+
 
 management:
   endpoints:
