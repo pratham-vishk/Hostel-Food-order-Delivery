@@ -1,0 +1,148 @@
+🍱 Modular Meal Delivery Backend System
+
+A production-grade, microservices-based backend for a meal delivery platform. Built with Spring Boot, Docker, and centralized config. Supports customer onboarding, meal planning, cart management, ordering, payments, delivery tracking, and scheduled operations.
+
+ 🧱 Architecture Summary
+
+- Tech Stack: Spring Boot, Docker Compose, Cassandra, Eureka, Config Server, JWT, mTLS
+- Security: JWT + RBAC + HTTPS + mTLS
+- Deployment: Dockerized, centralized config, reproducible builds
+
+ 📦 Microservices & API Endpoints
+
+ ✅ 1. Auth-Service
+- AuthController
+  - `POST /auth/signup` – User signup
+  - `POST /auth/login` – Return JWT
+  - `POST /auth/logout` – Invalidate session
+  - Role: PUBLIC
+
+- ApprovalController
+  - `POST /auth/approve-customer/{customerId}` – Admin approves signup
+  - `GET /auth/pending-approvals` – View pending approvals
+  - Role: ADMIN
+
+- TokenController
+  - `POST /auth/refresh-token` – Refresh JWT
+  - `GET /auth/validate-token` – Validate token
+  - Role: PUBLIC
+
+ ✅ 2. Customer-Service
+- CustomerProfileController
+  - `GET /customers/profile` – View profile
+  - `PUT /customers/profile` – Update profile
+  - Role: CUSTOMER
+
+- MealPlanController
+  - `POST /customers/meal-plan` – Select plan
+  - `GET /customers/meal-plan` – Retrieve plan
+  - Role: CUSTOMER
+
+- OrderHistoryController
+  - `GET /customers/order-history` – Past orders
+  - Role: CUSTOMER
+
+ ✅ 3. Cart-Service
+- CartManagementController
+  - `POST /cart/add` – Add item
+  - `DELETE /cart/remove/{itemId}` – Remove item
+  - Role: CUSTOMER
+
+- CartViewController
+  - `GET /cart/view` – View cart
+  - `DELETE /cart/clear` – Clear cart
+  - Role: CUSTOMER
+
+- CartCheckoutController
+  - `POST /cart/checkout` – Place order
+  - Role: CUSTOMER
+
+ ✅ 4. Catalog-Service
+- MenuController
+  - `GET /catalog/menu/daily` – Today’s menu
+  - `GET /catalog/menu/monthly` – Monthly menu
+  - Role: CUSTOMER
+
+- MenuAdminController
+  - `POST /catalog/menu/add` – Add item
+  - `PUT /catalog/menu/update/{itemId}` – Update item
+  - Role: ADMIN
+
+- MenuDeleteController
+  - `DELETE /catalog/menu/delete/{itemId}` – Delete item
+  - Role: ADMIN
+
+ ✅ 5. Order-Service
+- OrderPlacementController
+  - `POST /orders/place` – Place order
+  - `POST /orders/cancel/{orderId}` – Cancel order
+  - Role: CUSTOMER
+
+- OrderQrController
+  - `GET /orders/qrcode/{orderId}` – Generate QR
+  - `GET /orders/qrcode/status/{orderId}` – QR status
+  - Role: CUSTOMER
+
+- OrderScanController
+  - `POST /orders/scan-qr` – Agent scans QR
+  - `POST /orders/verify-token` – Validate QR + expiry
+  - Role: AGENT
+
+ ✅ 6. Payment-Service
+- PaymentInitiationController
+  - `POST /payments/initiate` – Start payment
+  - `POST /payments/cancel/{paymentId}` – Cancel payment
+  - Role: CUSTOMER
+
+- PaymentConfirmationController
+  - `POST /payments/confirm` – Gateway callback
+  - Role: PUBLIC
+
+- PaymentHistoryController
+  - `GET /payments/history` – Payment history
+  - Role: CUSTOMER
+
+ ✅ 7. Delivery-Service
+- DeliveryAssignmentController
+  - `GET /delivery/pending-orders` – List orders
+  - `POST /delivery/assign/{orderId}` – Assign order
+  - Role: ADMIN
+
+- DeliveryProgressController
+  - `GET /delivery/assigned-orders` – Agent view
+  - `POST /delivery/complete/{orderId}` – Mark delivered
+  - Role: AGENT
+
+- DeliveryHistoryController
+  - `GET /delivery/history` – Past deliveries
+  - Role: AGENT, ADMIN
+
+ ✅ 8. Scheduler-Service
+- MealPlanSchedulerController
+  - `POST /scheduler/meal-plan` – Trigger plan batch
+  - Role: INTERNAL
+
+- QrExpirySchedulerController
+  - `POST /scheduler/expire-qr` – Expire QR tokens
+  - Role: INTERNAL
+
+- NotificationSchedulerController
+  - `POST /scheduler/notify-customers` – Send reminders
+  - Role: INTERNAL
+
+ ✅ 9. Infra Components
+- Service Registry & Config Server
+  - No APIs exposed
+  - Handles service discovery and centralized config
+  - Secured via mTLS
+
+
+ 🔐 Security Highlights
+
+- JWT-based authentication with refresh tokens
+- Role-based access control (RBAC) enforced at controller level
+- HTTPS for all external APIs
+- mTLS for inter-service communication
+- Input validation and exception handling across all endpoints
+
+
